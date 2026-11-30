@@ -44,6 +44,9 @@ class ItemsRelationManager extends RelationManager
                     ->default('active')
                     ->required(),
                 Forms\Components\FileUpload::make('photos')
+                    ->disk('public')
+                    ->directory('portfolio-items')
+                    ->visibility('public')
                     ->multiple()
                     ->image()
                     ->maxSize(4000) // Size in KB (1MB in this case)
@@ -62,6 +65,7 @@ class ItemsRelationManager extends RelationManager
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\ImageColumn::make('photos')
+                    ->disk('public')
                     ->stacked(),
                 Tables\Columns\TextColumn::make('sort')
                     ->searchable(),

@@ -42,11 +42,11 @@ class AnswersRelationManager extends RelationManager
                         if ($record->question->type === 'file-upload') {
                             // If it's an image
                             if (Str::endsWith($state, ['.jpg', '.jpeg', '.png', '.gif'])) {
-                                return '<img src="' . asset($state) . '" alt="Uploaded Image" class="w-16 h-16 object-cover rounded-md">';
+                                return '<img src="' . e(\Illuminate\Support\Facades\Storage::disk('public')->url($state)) . '" alt="Uploaded Image" class="w-16 h-16 object-cover rounded-md">';
                             }
 
                             // If it's some other file
-                            return '<a href="' . asset($state) . '" target="_blank">View File</a>';
+                            return '<a href="' . e(\Illuminate\Support\Facades\Storage::disk('public')->url($state)) . '" target="_blank">View File</a>';
                         }
 
                         return e($state); // Regular text

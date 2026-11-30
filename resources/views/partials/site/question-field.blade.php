@@ -16,6 +16,7 @@
     $name = "answers[{$question->id}]";
     $label = "<label class='form-label text-white fw-light'>".$question->text."{$requiredMark}</label>";
     $input = '';
+    $dependentFields = '';
 
     switch ($question->type) {
         case 'text':
@@ -38,15 +39,16 @@
         case 'select':
             $options = $question->options->sortBy('sort')->map(function ($option) {
                 $dependencyIds = $option->childQuestions->pluck('id')->implode(',');
-                return "<option value='{$option->value}' data-child-questions='{$dependencyIds}'>" . e(__($option->label)) . "</option>" . renderChildQuestions($option);
+                return "<option value='" . e($option->value) . "' data-child-questions='{$dependencyIds}'>" . e($option->localized_label) . "</option>";
             })->implode('');
             $input = "<select name='$name' class='form-control bg-main rounded-4 dependent-select' data-question-id='{$question->id}' $isRequired><option value=''>".$question->text."</option>$options</select>";
+            $dependentFields = $question->options->map(fn ($option) => renderChildQuestions($option))->implode('');
             break;
 
         case 'radio':
             $input = $question->options->sortBy('sort')->map(function ($option) use ($name, $isRequired) {
                 $dependencyIds = $option->childQuestions->pluck('id')->implode(',');
-                $html = "<div class='form-check'><input class='form-check-input dependent-radio' type='radio' name='$name' id='option{$option->id}' value='{$option->value}' data-child-questions='{$dependencyIds}' $isRequired><label class='form-check-label text-white' for='option{$option->id}'>" . e(__($option->label)) . "</label></div>";
+                $html = "<div class='form-check'><input class='form-check-input dependent-radio' type='radio' name='$name' id='option{$option->id}' value='{$option->value}' data-child-questions='{$dependencyIds}' $isRequired><label class='form-check-label text-white' for='option{$option->id}'>" . e($option->localized_label) . "</label></div>";
                 return $html . renderChildQuestions($option);
             })->implode('');
             break;
@@ -54,7 +56,7 @@
         case 'checkbox':
             $input = $question->options->sortBy('sort')->map(function ($option) use ($name) {
                 $dependencyIds = $option->childQuestions->pluck('id')->implode(',');
-                $html = "<div class='form-check'><input class='form-check-input dependent-checkbox' type='checkbox' name='{$name}[]' id='option{$option->id}' value='{$option->value}' data-child-questions='{$dependencyIds}'><label class='form-check-label text-white' for='option{$option->id}'>" . e(__($option->label)) . "</label></div>";
+                $html = "<div class='form-check'><input class='form-check-input dependent-checkbox' type='checkbox' name='{$name}[]' id='option{$option->id}' value='{$option->value}' data-child-questions='{$dependencyIds}'><label class='form-check-label text-white' for='option{$option->id}'>" . e($option->localized_label) . "</label></div>";
                 return $html . renderChildQuestions($option);
             })->implode('');
             break;
@@ -73,7 +75,8 @@
             $input = '<div class="d-flex flex-wrap gap-3">';
             $input .= $question->options->sortBy('sort')->map(function ($option) use ($name) {
                 $dependencyIds = $option->childQuestions->pluck('id')->implode(',');
-                $html = "<label for='image{$option->id}' class='d-block'><input type='radio' name='{$name}' id='image{$option->id}' value='{$option->value}' class='form-check-input dependent-image' data-child-questions='{$dependencyIds}' style='margin: 5px;margin-top: 50px;'><a href='" . asset('storage/' . $option->label) . "' target='_blank'><img src='" . asset('storage/' . $option->label) . "' alt='".__('services.Option')."' style='width: 100px; height: 80px; object-fit: cover; border-radius: 8px; cursor: pointer;'></a></label>";
+                $imageUrl = Storage::disk('public')->url($option->label);
+                $html = "<label for='image{$option->id}' class='d-block'><input type='radio' name='{$name}' id='image{$option->id}' value='{$option->value}' class='form-check-input dependent-image' data-child-questions='{$dependencyIds}' style='margin: 5px;margin-top: 50px;'><a href='" . e($imageUrl) . "' target='_blank'><img src='" . e($imageUrl) . "' alt='".__('services.Option')."' style='width: 100px; height: 80px; object-fit: cover; border-radius: 8px; cursor: pointer;'></a></label>";
                 return $html . renderChildQuestions($option);
             })->implode('');
             $input .= '</div>';
@@ -85,6 +88,7 @@
     <div class="col-md-6" data-question-row="{{ $question->id }}">
         {!! $label !!}
         {!! $input !!}
+        {!! $dependentFields !!}
     </div>
 
     <div class="col-md-6" data-dependent-container-for="{{ $question->id }}"></div>

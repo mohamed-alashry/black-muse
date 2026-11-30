@@ -37,7 +37,7 @@ class PackageResource extends Resource
                 Forms\Components\TextInput::make('base_price')
                     ->required()
                     ->numeric()
-                    ->prefix('$'),
+                    ->prefix('SAR '),
                 Forms\Components\Select::make('status')
                     ->options(['active' => 'active', 'inactive' => 'inactive'])
                     ->default('active')
@@ -53,9 +53,9 @@ class PackageResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('service.name')
                     ->numeric()
-                    ->money()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('base_price')
+                    ->money('SAR')
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('status'),

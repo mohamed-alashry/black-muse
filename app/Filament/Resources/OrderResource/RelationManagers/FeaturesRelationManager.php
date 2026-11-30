@@ -20,7 +20,12 @@ class FeaturesRelationManager extends RelationManager
             ->recordTitleAttribute('name')
             ->columns([
                 Tables\Columns\TextColumn::make('name'),
-                Tables\Columns\TextColumn::make('price')->money(),
+                Tables\Columns\TextColumn::make('price')->money('SAR'),
+                Tables\Columns\TextColumn::make('pivot.quantity')->label('Quantity'),
+                Tables\Columns\TextColumn::make('line_total')
+                    ->label('Line Total')
+                    ->state(fn ($record) => $record->pivot->price * $record->pivot->quantity)
+                    ->money('SAR'),
                 Tables\Columns\IconColumn::make('is_default')->boolean()
             ])
             ->filters([
@@ -46,7 +51,7 @@ class FeaturesRelationManager extends RelationManager
                         Forms\Components\TextInput::make('price')
                             ->required()
                             ->numeric()
-                            ->prefix('$')
+                            ->prefix('SAR ')
                             ->readOnly(),
                         Forms\Components\Checkbox::make('is_default')
                             ->default(1),

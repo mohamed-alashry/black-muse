@@ -29,6 +29,7 @@ class Service extends Model
     use HasFactory, HasTranslations;
 
     public array $translatable = ['name', 'description'];
+    protected bool $useFallbackLocale = false;
 
     public function packages(): HasMany
     {

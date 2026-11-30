@@ -3,23 +3,36 @@ $(document).ready(function () {
 
     let currentLocale = document.documentElement.lang || 'en';
 
+    function escapeHtml(value) {
+        return $('<div>').text(value ?? '').html();
+    }
+
+    function translated(value) {
+        if (value && typeof value === 'object') {
+            return value[currentLocale] || '';
+        }
+
+        return value || '';
+    }
+
     function loadPackageDetails(packageId) {
-        var package = packagesData.find(pkg => pkg.id == packageId);
-        if (!package) {
+        var selectedPackageData = packagesData.find(pkg => pkg.id == packageId);
+        if (!selectedPackageData) {
             console.error('Package not found!');
             return;
         }
 
-        let packageName = package.name[currentLocale] || package.name['en'];
+        let packageName = translated(selectedPackageData.name);
         let featuresHtml = ` <div class="item">
-                <h6>${packageName}</h6>
-                <input hidden name="package-base-price" id="package-base-price" data-base-price="${package.base_price}" value="${package.base_price}"/>
+                <h6>${escapeHtml(packageName)}</h6>
+                <input hidden name="package-base-price" id="package-base-price" data-base-price="${selectedPackageData.base_price}" value="${selectedPackageData.base_price}"/>
                 <h3 class="text-gold total-price">
-                  ${package.base_price}<span class="fs-6 fw-lighter">SAR</span>
+                  ${Number(selectedPackageData.base_price).toFixed(2)}<span class="fs-6 fw-lighter"> ${escapeHtml(window.currencyLabel || 'SAR')}</span>
                 </h3>
               </div>`;
-        package.features.forEach(function (feature) {
-            let featureName = feature.name[currentLocale] || feature.name['en'];
+        selectedPackageData.features.forEach(function (feature) {
+            let featureName = translated(feature.name);
+            const defaultFeature = Boolean(Number(feature.pivot.is_default));
             featuresHtml += `
                 <div class="item">
                 <div class="d-flex gap-2">
@@ -27,21 +40,23 @@ $(document).ready(function () {
                     type="checkbox"
                     class="feature-checkbox"
                     data-price="${feature.price}"
-                    ${feature.pivot.is_default ? 'checked disabled' : ''}
+                    ${defaultFeature ? 'checked disabled' : ''}
                     name="features[]"
                     value="${feature.id}"
                     id="feature_${feature.id}">
-                <label for="feature_${feature.id}">${featureName}</label>
+                <label for="feature_${feature.id}">${escapeHtml(featureName)}</label>
+                ${defaultFeature ? `<input type="hidden" name="features_quantity[${feature.id}]" value="1">` : `<input type="number" class="feature-quantity" name="features_quantity[${feature.id}]" value="1" min="1" max="99" aria-label="${escapeHtml(window.quantityLabel || 'Quantity')}: ${escapeHtml(featureName)}" disabled>`}
                 </div>
                 <div>
                   <h6 class="text-gold">
-                    ${feature.price}<span class="fw-lighter">SAR</span>
+                    ${Number(feature.price).toFixed(2)}<span class="fw-lighter"> ${escapeHtml(window.currencyLabel || 'SAR')} ${escapeHtml(window.perUnitLabel || '')}</span>
                   </h6>
                 </div>
               </div>
             `;
         });
         $('.features-list').html(featuresHtml);
+        calculateTotal(parseFloat(selectedPackageData.base_price) || 0);
 
     }
 
@@ -66,21 +81,27 @@ $(document).ready(function () {
 
 
     $(document).on('change', '.feature-checkbox', function () {
-
+        $(this).closest('.item').find('.feature-quantity').prop('disabled', !this.checked);
         let basePrice = parseFloat($('#package-base-price').data('base-price')) || 0;
         calculateTotal(basePrice);
 
     });
 
+    $(document).on('input change', '.feature-quantity', function () {
+        let basePrice = parseFloat($('#package-base-price').data('base-price')) || 0;
+        calculateTotal(basePrice);
+    });
+
     function calculateTotal(basePrice) {
         let total = parseFloat(basePrice) || 0;
 
-        $('.feature-checkbox:checked:not(:disabled)').each(function () {
+        $('.feature-checkbox:checked').each(function () {
             const featurePrice = parseFloat($(this).data('price')) || 0;
-            total += featurePrice;
+            const quantity = parseInt($(this).closest('.item').find('.feature-quantity').val() || 1, 10);
+            total += featurePrice * quantity;
         });
 
-        $('.total-price').text(total.toFixed(2) + ' SAR');
+        $('.total-price').text(total.toFixed(2) + ' ' + (window.currencyLabel || 'SAR'));
     }
 
 

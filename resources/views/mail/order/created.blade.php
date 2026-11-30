@@ -13,7 +13,7 @@ A new order has been placed.
 <strong> Service: </strong> {{ $order->service->name }} <br>
 <strong> Package: </strong> {{ $order->package->name }} <br>
 <strong> Order Date: </strong> {{ $order->created_at->format('F j, Y') }} <br>
-<strong> Total Price: </strong> {{ $order->total_price }}$ <br>
+<strong> Total Price: </strong> {{ number_format($order->total_price, 2) }} SAR <br>
 </x-mail::panel>
 
 <x-mail::button :url="route('filament.admin.resources.orders.view', $order->id)">

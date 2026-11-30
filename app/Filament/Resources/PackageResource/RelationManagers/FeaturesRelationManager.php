@@ -24,7 +24,7 @@ class FeaturesRelationManager extends RelationManager
                 Forms\Components\TextInput::make('price')
                     ->required()
                     ->numeric()
-                    ->prefix('$'),
+                    ->prefix('SAR '),
                 Forms\Components\Select::make('status')
                     ->options(['active' => 'active', 'inactive' => 'inactive'])
                     ->default('active')
@@ -42,7 +42,7 @@ class FeaturesRelationManager extends RelationManager
             ->columns([
                 Tables\Columns\TextColumn::make('name'),
                 Tables\Columns\TextColumn::make('price')
-                    ->money()
+                    ->money('SAR')
                     ->sortable(),
                 Tables\Columns\CheckboxColumn::make('is_default'),
             ])

@@ -44,7 +44,10 @@ class ServiceController extends Controller
                 $query->where('status', 'active')
                     ->orderBy('featureables.is_default', 'desc');
             }])->get();
-        $questions = $service->questions;
+        $childQuestionIds = $service->questions
+            ->flatMap(fn ($question) => $question->options->flatMap(fn ($option) => $option->childQuestions->pluck('id')))
+            ->unique();
+        $questions = $service->questions->reject(fn ($question) => $childQuestionIds->contains($question->id));
 
         return view('site.service.packages', compact('service', 'packages', 'questions'));
     }
@@ -90,16 +93,44 @@ class ServiceController extends Controller
             'event_date' => ['nullable', 'date'],
             'service_id' => ['required', 'integer'],
             'package_id' => ['required', 'integer'],
+            'features' => ['sometimes', 'array'],
+            'features.*' => ['integer', 'distinct'],
+            'features_quantity' => ['sometimes', 'array'],
+            'features_quantity.*' => ['integer', 'min:1', 'max:99'],
+            'answers' => ['sometimes', 'array'],
         ];
         $attributes = [];
 
         $service = Service::with('questions')->findOrFail($request->service_id);
+        $package = Package::with(['features' => fn ($query) => $query->where('features.status', 'active')])
+            ->where('service_id', $service->id)
+            ->where('status', 'active')
+            ->findOrFail($request->package_id);
+
+        $featureIds = $package->features->pluck('id')->map(fn ($id) => (int) $id)->all();
+        foreach ($request->input('features', []) as $featureId) {
+            if (! in_array((int) $featureId, $featureIds, true)) {
+                abort(response()->json(['errors' => ['features' => [__('services.Invalid selected feature.')]]], 422));
+            }
+        }
+
+        $questionIds = $service->questions->pluck('id')->map(fn ($id) => (int) $id)->all();
+        foreach (array_keys($request->input('answers', [])) as $questionId) {
+            if (! in_array((int) $questionId, $questionIds, true)) {
+                abort(response()->json(['errors' => ['answers' => [__('services.Invalid answer for this service.')]]], 422));
+            }
+        }
 
         if ($service->category === 'photography') {
             $rules['event_date'] = ['required', 'date'];
         }
 
-        foreach ($service->questions as $question) {
+        $childQuestionIds = $service->questions
+            ->flatMap(fn ($question) => $question->options->flatMap(fn ($option) => $option->childQuestions->pluck('id')))
+            ->map(fn ($id) => (int) $id)
+            ->unique();
+
+        foreach ($service->questions->reject(fn ($question) => $childQuestionIds->contains((int) $question->id)) as $question) {
             if ($question->pivot->is_required) {
                 $questionKey              = "answers.{$question->id}";
                 $rules[$questionKey]      = ['required'];
@@ -138,26 +169,29 @@ class ServiceController extends Controller
     private function getAllFeatures(Request $request)
     {
         $package = Package::with(['features' => function ($query) {
-            $query->wherePivot('is_default', 1);
+            $query->where('features.status', 'active');
         }])->findOrFail($request->package_id);
 
-        $defaultFeatures = $package->features->map(function ($feature) {
+        $defaultFeatures = $package->features->where('pivot.is_default', 1)->map(function ($feature) {
             $name = json_decode($feature->getRawOriginal('name'), true);
             return [
                 'id'         => $feature->id,
                 'name'       => json_encode($name, JSON_UNESCAPED_UNICODE),
                 'price'      => $feature->price,
-                'is_default' => 1
+                'quantity'   => 1,
+                'is_default' => 1,
             ];
         })->toArray();
 
-        $requestFeatures = Feature::whereIn('id', $request->features ?? [])->get()->map(function ($feature) {
+        $quantities = $request->input('features_quantity', []);
+        $requestFeatures = $package->features->whereIn('id', $request->input('features', []))->where('pivot.is_default', 0)->map(function ($feature) use ($quantities) {
             $name = json_decode($feature->getRawOriginal('name'), true);
             return [
                 'id'         => $feature->id,
                 'name'       => json_encode($name, JSON_UNESCAPED_UNICODE),
                 'price'      => $feature->price,
-                'is_default' => 0
+                'quantity'   => max(1, min(99, (int) ($quantities[$feature->id] ?? 1))),
+                'is_default' => 0,
             ];
         })->toArray();
 
@@ -192,12 +226,21 @@ class ServiceController extends Controller
 
     private function calculateTotalPrice(Request $request)
     {
-        $package   = Package::findOrFail($request->package_id);
+        $package   = Package::with(['features' => fn ($query) => $query->where('features.status', 'active')])
+            ->where('service_id', $request->service_id)
+            ->where('status', 'active')
+            ->findOrFail($request->package_id);
         $basePrice = $package->base_price;
 
-        $selectedFeatures = Feature::whereIn('id', $request->features ?? [])->get();
+        $selectedIds = collect($request->input('features', []))->map(fn ($id) => (int) $id);
+        $quantities = $request->input('features_quantity', []);
+        $featuresTotalPrice = $package->features->sum(function ($feature) use ($selectedIds, $quantities) {
+            $quantity = (bool) $feature->pivot->is_default
+                ? 1
+                : ($selectedIds->contains((int) $feature->id) ? max(1, min(99, (int) ($quantities[$feature->id] ?? 1))) : 0);
 
-        $featuresTotalPrice = $selectedFeatures->sum('price');
+            return $feature->price * $quantity;
+        });
 
         $totalPrice = $basePrice + $featuresTotalPrice;
 

@@ -83,6 +83,7 @@ class Booking extends Model
             ->withPivot([
                 'name',
                 'price',
+                'quantity',
                 'is_default',
             ])
             ->withTimestamps();

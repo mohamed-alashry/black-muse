@@ -9,7 +9,7 @@ use Flowframe\Trend\Trend;
 
 class AverageBookingValue extends ChartWidget
 {
-    protected static ?string $heading = 'Average Booking Value';
+    protected static ?string $heading = 'Average Booking Value (SAR)';
 
     protected function getData(): array
     {

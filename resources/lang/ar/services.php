@@ -25,6 +25,8 @@ return [
     'You need to pay a down payment' => 'تحتاج لدفع دفعة مقدمة',
     'You need to pay' => 'تحتاج للدفع',
     'SAR' => 'ر.س',
+    'per_unit' => 'للوحدة',
+    'quantity' => 'الكمية',
     'No features selected.' => 'لم يتم اختيار أي ميزات.',
     'Booking Details' => 'تفاصيل الحجز',
     'Your Booking' => 'حجزك',

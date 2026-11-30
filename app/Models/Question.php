@@ -24,6 +24,7 @@ class Question extends Model
     use HasTranslations;
 
     public array $translatable = ['text'];
+    protected bool $useFallbackLocale = false;
 
     public function options(): HasMany
     {

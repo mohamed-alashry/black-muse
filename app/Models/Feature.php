@@ -25,6 +25,7 @@ class Feature extends Model
     use HasFactory, HasTranslations;
 
     public array $translatable = ['name'];
+    protected bool $useFallbackLocale = false;
 
     public function blockedDates(): MorphMany
     {
@@ -44,6 +45,7 @@ class Feature extends Model
             ->withPivot([
                 'name',
                 'price',
+                'quantity',
                 'is_default',
             ])
             ->withTimestamps();
@@ -55,6 +57,7 @@ class Feature extends Model
             ->withPivot([
                 'name',
                 'price',
+                'quantity',
                 'is_default',
             ])
             ->withTimestamps();

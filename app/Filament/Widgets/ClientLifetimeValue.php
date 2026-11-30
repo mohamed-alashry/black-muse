@@ -22,7 +22,7 @@ class ClientLifetimeValue extends BaseWidget
             )
             ->columns([
                 TextColumn::make('name')->label('Client'),
-                TextColumn::make('total')->label('Lifetime Value')->money('usd', true),
+                TextColumn::make('total')->label('Lifetime Value')->money('SAR'),
             ]);
     }
 }

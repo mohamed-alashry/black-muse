@@ -22,10 +22,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class QuestionOption extends Model
 {
     protected $casts = [
-        'id'          => 'integer',
+        'id' => 'integer',
         'question_id' => 'integer',
-        'label'       => 'string',
-        'value'       => 'string',
+        'label' => 'string',
+        'value' => 'string',
+        'label_translations' => 'array',
     ];
 
     public function question(): BelongsTo
@@ -42,5 +43,17 @@ class QuestionOption extends Model
             'child_question_id'
         )->withPivot('sort')
             ->orderBy('question_dependencies.sort');
+    }
+
+    public function getLocalizedLabelAttribute(): string
+    {
+        $translations = $this->label_translations ?? [];
+        $locale = app()->getLocale();
+
+        if (isset($translations[$locale]) && $translations[$locale] !== '') {
+            return $translations[$locale];
+        }
+
+        return $locale === 'en' ? ($this->label ?? '') : '';
     }
 }

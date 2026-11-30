@@ -80,13 +80,13 @@ class BookingResource extends Resource
                     ->date()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('paid_amount')
-                    ->money()
+                    ->money('SAR')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('remaining_amount')
-                    ->money()
+                    ->money('SAR')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('total_price')
-                    ->money()
+                    ->money('SAR')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('payment_stage'),
                 Tables\Columns\TextColumn::make('status'),
@@ -128,9 +128,9 @@ class BookingResource extends Resource
                 TextEntry::make('service.name'),
                 TextEntry::make('package.name'),
                 TextEntry::make('event_date'),
-                TextEntry::make('paid_amount')->money(),
-                TextEntry::make('remaining_amount')->money(),
-                TextEntry::make('total_price')->money(),
+                TextEntry::make('paid_amount')->money('SAR'),
+                TextEntry::make('remaining_amount')->money('SAR'),
+                TextEntry::make('total_price')->money('SAR'),
                 TextEntry::make('payment_stage'),
                 TextEntry::make('status'),
                 TextEntry::make('created_at'),

@@ -20,7 +20,7 @@
                 <div class="table-header">
                     <h5 class="fw-light">{{$order->service->name}} - {{$order->package->name}} </h5>
                     <h3 class="text-gold">
-                        {{$order->total_price}}<span class="fs-6 fw-lighter">{{ __('services.SAR') }}</span>
+                        {{ number_format($order->total_price, 2) }}<span class="fs-6 fw-lighter">{{ __('services.SAR') }}</span>
                     </h3>
                 </div>
                 <div class="row p-4">
@@ -36,7 +36,7 @@
                             <div class="col">
                                 <p class="fw-lighter">{{ __('services.Total Amount') }}: </p>
                                 <p>
-                                    {{$order->total_price}}
+                                    {{ number_format($order->total_price, 2) }}
                                     <span class="fs-6 fw-lighter">{{ __('services.SAR') }}</span>
                                 </p>
                             </div>
@@ -56,9 +56,9 @@
                                 <p class="fw-lighter">{{ __('services.Features') }}:</p>
                             </div>
                             <div class="row">
-                                @foreach($order->package->features as $feature)
+                                @foreach($order->features as $feature)
                                     <div class="col-4 mb-2">
-                                        {{ getTranslation($feature->name) }}
+                                        {{ getTranslation($feature->pivot->name) }} × {{ $feature->pivot->quantity }} — {{ number_format($feature->pivot->price * $feature->pivot->quantity, 2) }} {{ __('services.SAR') }}
                                     </div>
                                 @endforeach
                             </div>
@@ -67,7 +67,7 @@
                     </div>
                     <div class="col-md-3">
                         <div class="h-100 w-100 rounded-4 overflow-hidden position-relative text-center">
-                            <img src="{{ asset('storage/'.$order->service->photo) }}"
+                            <img src="{{ Storage::disk('public')->url($order->service->photo) }}"
                                  class="w-100 h-100 object-fit-contain" alt="imagecard">
                             <p class="position-absolute bottom-0 bg-main w-100 p-1 rounded-4">{{$order->service->name}} </p>
                         </div>

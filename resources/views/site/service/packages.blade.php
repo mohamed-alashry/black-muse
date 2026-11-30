@@ -45,7 +45,7 @@
                                     <div class="header-card">
                                         <h6>{{$package->name}}</h6>
                                         <h3 class="text-gold">
-                                            {{$package->base_price}}<span class="fs-6 fw-lighter">SAR</span>
+                                            {{ number_format($package->base_price, 2) }}<span class="fs-6 fw-lighter"> {{ __('services.SAR') }}</span>
                                         </h3>
                                     </div>
 
@@ -125,6 +125,9 @@
         <script src="{{ asset('js/pages/packages.js') }}"></script>
         <script>
             var packagesData = @json($packages);
+            window.currencyLabel = @json(__('services.SAR'));
+            window.perUnitLabel = @json(__('services.per_unit'));
+            window.quantityLabel = @json(__('services.quantity'));
         </script>
     @endpush
 

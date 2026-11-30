@@ -158,9 +158,9 @@
                                                     </td>
                                                     <td>{{ \Carbon\Carbon::parse($booking->created_at)->format('d-m-Y') }}
                                                     </td>
-                                                    <td>{{ $booking->total_price }} <span
+                                                    <td>{{ number_format($booking->total_price, 2) }} <span
                                                             class="small">{{ __('services.SAR') }}</span></td>
-                                                    <td>{{ $booking->paid_amount }} <span
+                                                    <td>{{ number_format($booking->paid_amount, 2) }} <span
                                                             class="small">{{ __('services.SAR') }}</span></td>
                                                     <td>{{ ucfirst($booking->status) }}</td>
                                                     <td><a href="{{ route('service.booking.show', $booking->id) }}"
@@ -203,7 +203,7 @@
                                                     <td>{{ $order->service->name }}</td>
                                                     <td>{{ \Carbon\Carbon::parse($order->created_at)->format('d-m-Y') }}
                                                     </td>
-                                                    <td>{{ $order->total_price }} <span
+                                                    <td>{{ number_format($order->total_price, 2) }} <span
                                                             class="small">{{ __('services.SAR') }}</span></td>
                                                     <td>{{ ucfirst($order->status) }}</td>
                                                     <td><a href="{{ route('service.order.show', $order->id) }}"

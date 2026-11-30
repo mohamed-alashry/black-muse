@@ -34,8 +34,13 @@ class ServiceResource extends Resource
                     ->default('active')
                     ->required(),
                 Forms\Components\FileUpload::make('photo')
+                    ->disk('public')
+                    ->directory('services')
+                    ->visibility('public')
                     ->required()
-                    ->image(),
+                    ->image()
+                    ->maxSize(4096)
+                    ->maxParallelUploads(1),
                 Forms\Components\Textarea::make('description'),
             ]);
     }
@@ -47,7 +52,7 @@ class ServiceResource extends Resource
                 Tables\Columns\TextColumn::make('name')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('category'),
-                Tables\Columns\ImageColumn::make('photo'),
+                Tables\Columns\ImageColumn::make('photo')->disk('public'),
                 Tables\Columns\TextColumn::make('status'),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()

@@ -56,11 +56,12 @@ class QuestionResource extends Resource
                             ->dehydrated()
                             ->hidden(),
 
-                        Forms\Components\TextInput::make('label_text')
-                            ->label('Label')
-                            ->afterStateHydrated(function ($component, $record) {
-                                $component->state($record?->label);
-                            })
+                        Forms\Components\TextInput::make('label_translations.en')
+                            ->label('English label')
+                            ->visible(fn($get) => !in_array($get('../../type'), ['color-select', 'image-select'])),
+
+                        Forms\Components\TextInput::make('label_translations.ar')
+                            ->label('Arabic label')
                             ->visible(fn($get) => !in_array($get('../../type'), ['color-select', 'image-select'])),
 
                         Forms\Components\ColorPicker::make('label_color')
@@ -71,8 +72,13 @@ class QuestionResource extends Resource
                             ->visible(fn($get) => $get('../../type') === 'color-select'),
 
                         Forms\Components\FileUpload::make('label_file')
+                            ->disk('public')
+                            ->directory('question-options')
+                            ->visibility('public')
                             ->label('Label')
                             ->image()
+                            ->maxSize(4096)
+                            ->maxParallelUploads(1)
                             ->afterStateHydrated(function ($component, $record) {
                                 if ($record)
                                 $component->state([$record?->label]);

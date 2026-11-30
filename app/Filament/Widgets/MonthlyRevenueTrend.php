@@ -24,7 +24,7 @@ class MonthlyRevenueTrend extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Revenue',
+                    'label' => 'Revenue (SAR)',
                     'data'  => $data->map(fn(TrendValue $value) => $value->aggregate),
                 ],
             ],

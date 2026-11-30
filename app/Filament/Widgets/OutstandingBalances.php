@@ -27,7 +27,7 @@ class OutstandingBalances extends BaseWidget
                     ->sortable(),
                 TextColumn::make('remaining_amount')
                     ->label('Amount Due')
-                    ->money('usd', true)
+                    ->money('SAR')
                     ->sortable(),
             ]);
     }

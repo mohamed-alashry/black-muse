@@ -29,6 +29,7 @@ class Package extends Model
     use HasFactory, HasTranslations;
 
     public array $translatable = ['name', 'description'];
+    protected bool $useFallbackLocale = false;
 
     protected function casts(): array
     {

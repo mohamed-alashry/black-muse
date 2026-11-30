@@ -34,9 +34,13 @@ class PortfolioResource extends Resource
                     ->default('photography')
                     ->required(),
                 Forms\Components\FileUpload::make('photo')
+                    ->disk('public')
+                    ->directory('portfolios')
+                    ->visibility('public')
                     ->required()
                     ->maxSize(1024) // Size in KB (1MB in this case)
-                    ->image(),
+                    ->image()
+                    ->maxParallelUploads(1),
                 Forms\Components\TextInput::make('meta_title'),
                 Forms\Components\TextInput::make('meta_desc'),
 //                Forms\Components\Toggle::make('viewable')
@@ -60,7 +64,7 @@ class PortfolioResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('category')
                     ->searchable(),
-                Tables\Columns\ImageColumn::make('photo'),
+                Tables\Columns\ImageColumn::make('photo')->disk('public'),
 //                Tables\Columns\IconColumn::make('viewable')
 //                    ->boolean(),
 //                Tables\Columns\IconColumn::make('editable')

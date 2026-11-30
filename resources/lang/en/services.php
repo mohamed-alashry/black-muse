@@ -26,6 +26,8 @@ return [
     'You need to pay a down payment' => 'You need to pay a down payment',
     'You need to pay' => 'You need to pay',
     'SAR' => 'SAR',
+    'per_unit' => 'each',
+    'quantity' => 'Quantity',
     'No features selected.' => 'No features selected.',
     'Booking Details' => 'Booking Details',
     'Your Booking' => 'Your Booking',

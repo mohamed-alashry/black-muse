@@ -65,7 +65,7 @@ class OrderResource extends Resource
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('total_price')
-                    ->money()
+                    ->money('SAR')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('status'),
                 Tables\Columns\TextColumn::make('created_at')
@@ -105,7 +105,7 @@ class OrderResource extends Resource
                 TextEntry::make('client.name'),
                 TextEntry::make('service.name'),
                 TextEntry::make('package.name'),
-                TextEntry::make('total_price')->money(),
+                TextEntry::make('total_price')->money('SAR'),
                 TextEntry::make('status'),
                 TextEntry::make('created_at'),
                 TextEntry::make('updated_at'),

@@ -30,7 +30,7 @@
             <div class="services-carousel owl-carousel">
                 @foreach ($services->where('category', 'photography') as $service)
                     <div class="service-card">
-                        <img src="{{ asset('storage/' . $service->photo) }}" alt="imagecard">
+                        <img src="{{ Storage::disk('public')->url($service->photo) }}" alt="imagecard">
                         <div class="info-service px-1 py-3">
                             <h5>{{ $service->name }}</h5>
                             <button type="button" class="btn btn-service"
@@ -66,7 +66,7 @@
                     @foreach ($portfolios->where('category', 'photography') as $portfolio)
                         <div class="porto-card ">
                             <a href="{{ route('site.portfolio.show', $portfolio->id) }}">
-                                <img class="porto-img" src="{{ asset('storage/' . $portfolio->photo) }}" alt="imagecard">
+                                <img class="porto-img" src="{{ Storage::disk('public')->url($portfolio->photo) }}" alt="imagecard">
                                 <p class="porto-title w-75 text-wrap">{{ $portfolio->title }}</p>
                             </a>
                         </div>
@@ -90,7 +90,7 @@
                 @foreach ($portfolios->where('category', 'bindery') as $portfolio)
                     <div class="service-card">
                         <a href="{{ route('site.portfolio.show', $portfolio->id) }}">
-                            <img src="{{ asset('storage/' . $portfolio->photo) }}" alt="imagecard">
+                            <img src="{{ Storage::disk('public')->url($portfolio->photo) }}" alt="imagecard">
                             <div class="info-service">
                                 <h5>{{ $portfolio->title }}</h5>
                             </div>
@@ -111,7 +111,7 @@
                 </div>
                 @foreach ($services->where('category', '!=', 'photography') as $service)
                     <div class="service-card">
-                        <img src="{{ asset('storage/' . $service->photo) }}" alt="imagecard">
+                        <img src="{{ Storage::disk('public')->url($service->photo) }}" alt="imagecard">
                         <div class="info-service">
                             <h5>{{ $service->name }}</h5>
                             @if (auth('client')->check())

@@ -22,7 +22,7 @@
                         <div class="table-header">
                             <h4 class="">{{ __('services.You need to pay a down payment') }}</h4>
                             <h3 class="text-gold">
-                                {{ number_format($reservationData['down_payment'], 0) }}
+                                {{ number_format($reservationData['down_payment'], 2) }}
                                 <span class="fs-6 fw-lighter">{{ __('services.SAR') }}</span>
                             </h3>
                         </div>
@@ -30,7 +30,7 @@
                         <div class="table-header">
                             <h4 class="">{{ __('services.You need to pay') }}</h4>
                             <h3 class="text-gold">
-                                {{ number_format($reservationData['total_price'], 0) }}
+                                {{ number_format($reservationData['total_price'], 2) }}
                                 <span class="fs-6 fw-lighter">{{ __('services.SAR') }}</span>
                             </h3>
                         </div>
@@ -57,13 +57,13 @@
                                 <div class="header-card">
                                     <h6>{{ $reservationData['package_name'] }}</h6>
                                     <h3 class="text-gold">
-                                        {{ number_format($reservationData['total_price'], 0) }}
+                                        {{ number_format($reservationData['total_price'], 2) }}
                                         <span class="fs-6 fw-lighter">{{ __('services.SAR') }}</span>
                                     </h3>
                                 </div>
                                 @if (isset($reservationData['features']) && is_array($reservationData['features']))
                                     @foreach ($reservationData['features'] as $feature)
-                                        <p>{{ getTranslation($feature['name']) }}</p>
+                                        <p>{{ getTranslation($feature['name']) }} × {{ $feature['quantity'] ?? 1 }} — {{ number_format($feature['price'] * ($feature['quantity'] ?? 1), 2) }} {{ __('services.SAR') }}</p>
                                     @endforeach
                                 @else
                                     <p>{{ __('services.No features selected.') }}</p>

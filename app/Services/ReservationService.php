@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\File;
 use App\Models\Question;
-use App\Models\QuestionDependency;
 use App\Models\Answer;
+use App\Models\QuestionOption;
 
 class ReservationService
 {
@@ -88,32 +88,47 @@ class ReservationService
 
         $optionTypes = ['select', 'radio', 'checkbox', 'color-select', 'image-select'];
 
-        foreach ($reservationData['answers'] as $questionId => $answerValue) {
+        $featureSnapshots = [];
+        foreach ($features as $feature) {
+            $featureSnapshots[$feature['id']] = [
+                'name' => $feature['name'],
+                'price' => $feature['price'],
+                'quantity' => $feature['quantity'] ?? 1,
+                'is_default' => $feature['is_default'],
+            ];
+        }
+        if ($featureSnapshots) {
+            $reservation->features()->syncWithoutDetaching($featureSnapshots);
+        }
+
+        foreach (($reservationData['answers'] ?? []) as $questionId => $answerValue) {
             if (is_null($answerValue)) {
                 continue;
             }
 
             $question = Question::find($questionId);
-            if (in_array($question->type, $optionTypes)) {
-                $depndency_rel      = QuestionDependency::where('child_question_id', $questionId)->first();
-                $question_option_id = $depndency_rel['question_option_id'] ?? null;
+            if (! $question) {
+                continue;
             }
 
             $answers = is_array($answerValue) ? $answerValue : [$answerValue];
 
             foreach ($answers as $answer) {
                 $answer = $this->moveAnswerToStorage($answer);
+                $questionOptionId = in_array($question->type, $optionTypes, true)
+                    ? QuestionOption::where('question_id', $questionId)->where('value', $answer)->value('id')
+                    : null;
                 Answer::create([
                     'question_id'        => $questionId,
                     'value'              => $answer,
                     'answerable_type'    => get_class($reservation),
                     'answerable_id'      => $reservation->id,
-                    'question_option_id' => $question_option_id ?? null,
+                    'question_option_id' => $questionOptionId,
                 ]);
             }
         }
 
-        // Cache::forget($cacheKey);
+        Cache::forget($cacheKey);
         session()->flash('success', __('services.Booking confirmed successfully.'));
     }
 

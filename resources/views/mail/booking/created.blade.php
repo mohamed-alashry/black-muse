@@ -14,8 +14,8 @@ A new booking has been placed.
 <strong> Package: </strong> {{ $booking->package->name }} <br>
 <strong> Booking Date: </strong> {{ $booking->created_at->format('F j, Y') }} <br>
 <strong> Event Date: </strong> {{ $booking->event_date->format('F j, Y') }} <br>
-<strong> Total Price: </strong> {{ $booking->total_price }}$ <br>
-<strong> DownPayment Amount: </strong> {{ $booking->paid_amount }}$ <br>
+<strong> Total Price: </strong> {{ number_format($booking->total_price, 2) }} SAR <br>
+<strong> DownPayment Amount: </strong> {{ number_format($booking->paid_amount, 2) }} SAR <br>
 </x-mail::panel>
 
 <x-mail::button :url="route('filament.admin.resources.bookings.view', $booking->id)">

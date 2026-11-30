@@ -25,6 +25,7 @@ class Section extends Model
     use HasFactory, HasTranslations;
 
     public array $translatable = ['title', 'subtitle', 'content'];
+    protected bool $useFallbackLocale = false;
 
     protected $casts = [
         'id' => 'integer',

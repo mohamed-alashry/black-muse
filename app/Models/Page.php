@@ -25,6 +25,7 @@ class Page extends Model
     use HasFactory, HasTranslations;
 
     public array $translatable = ['meta_title', 'meta_desc'];
+    protected bool $useFallbackLocale = false;
 
     protected $casts = [
         'id' => 'integer',

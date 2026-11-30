@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            // Keep generated storage URLs relative to the current host and scheme.
+            // This avoids mixed content when TLS terminates at a reverse proxy.
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
